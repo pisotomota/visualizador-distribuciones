@@ -239,6 +239,36 @@ if dist_type == "continuous":
 else:
     y_pdf = rv.pmf(x)
     y_cdf = rv.cdf(x)
+# Estadísticos teóricos vs muestrales
+try:
+    mean_theo = float(rv.mean())
+    var_theo = float(rv.var())
+except Exception:
+    mean_theo = float("nan")
+    var_theo = float("nan")
+
+# Estadísticos de la muestra
+mean_samp = float(np.mean(sample))
+# Varianza muestral insesgada (ddof=1) si n>1
+if len(sample) > 1:
+    var_samp = float(np.var(sample, ddof=1))
+else:
+    var_samp = float("nan")
+
+st.subheader("Estadísticos: teóricos vs muestrales")
+
+c1, c2, c3, c4 = st.columns(4)
+c1.metric("Media teórica", f"{mean_theo:.4f}" if np.isfinite(mean_theo) else "NA")
+c2.metric("Media muestral", f"{mean_samp:.4f}")
+
+c3.metric("Varianza teórica", f"{var_theo:.4f}" if np.isfinite(var_theo) else "NA")
+c4.metric("Varianza muestral", f"{var_samp:.4f}" if np.isfinite(var_samp) else "NA")
+
+c5, c6 = st.columns(2)
+diff_mean = abs(mean_samp - mean_theo) if np.isfinite(mean_theo) else float("nan")
+diff_var = abs(var_samp - var_theo) if (np.isfinite(var_samp) and np.isfinite(var_theo)) else float("nan")
+c5.metric("|Media muestral − teórica|", f"{diff_mean:.4f}" if np.isfinite(diff_mean) else "NA")
+c6.metric("|Var muestral − teórica|", f"{diff_var:.4f}" if np.isfinite(diff_var) else "NA")
 
 col1, col2 = st.columns(2)
 
